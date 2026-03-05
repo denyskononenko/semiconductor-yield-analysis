@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --danger: #e74c3c;
+            --success: #2ecc71;
+            --bg: #f8f9fa;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--primary);
+            background: var(--bg);
+            line-height: 1.6;
+            padding: 0;
+        }
+        .header {
+            background: linear-gradient(135deg, var(--primary), #34495e);
+            color: white;
+            padding: 40px 60px;
+            margin-bottom: 30px;
+        }
+        .header h1 { font-size: 28px; margin-bottom: 8px; }
+        .header .subtitle { font-size: 14px; opacity: 0.8; }
+        .header .meta { font-size: 12px; opacity: 0.6; margin-top: 12px; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 40px 60px; }
+        h2 {
+            color: var(--primary);
+            border-bottom: 3px solid var(--accent);
+            padding-bottom: 8px;
+            margin: 35px 0 18px;
+            font-size: 20px;
+        }
+        h3 { color: #555; margin: 20px 0 10px; font-size: 16px; }
+        p { margin: 10px 0; font-size: 14px; }
+
+        /* KPI cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+        .kpi-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        .kpi-card .value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .kpi-card .label {
+            font-size: 12px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+        .kpi-card.danger .value { color: var(--danger); }
+        .kpi-card.success .value { color: var(--success); }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 13px;
+            background: white;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+        th {
+            background: var(--primary);
+            color: white;
+            padding: 10px 14px;
+            text-align: left;
+            font-weight: 600;
+        }
+        td { padding: 9px 14px; border-bottom: 1px solid #eee; }
+        tr:nth-child(even) { background: #fafafa; }
+        tr:hover { background: #f0f7ff; }
+
+        /* Charts */
+        .chart-container {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            text-align: center;
+        }
+        .chart-container img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Tags */
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .tag-pass { background: #d4edda; color: #155724; }
+        .tag-fail { background: #f8d7da; color: #721c24; }
+        .tag-warn { background: #fff3cd; color: #856404; }
+
+        /* Section box */
+        .insight-box {
+            background: #eaf4fc;
+            border-left: 4px solid var(--accent);
+            padding: 14px 18px;
+            margin: 15px 0;
+            border-radius: 0 6px 6px 0;
+            font-size: 13px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            font-size: 11px;
+            color: #aaa;
+            border-top: 1px solid #e0e0e0;
+            margin-top: 40px;
+        }
+
+        @media print {
+            body { padding: 0; background: white; }
+            .header { padding: 20px 30px; }
+            .container { padding: 0 20px 20px; }
+            .kpi-card { box-shadow: none; border: 1px solid #ddd; }
+            table { box-shadow: none; border: 1px solid #ddd; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>{{ title }}</h1>
+    <div class="subtitle">{{ subtitle }}</div>
+    <div class="meta">Generated: {{ generated_at }} &nbsp;|&nbsp; Dataset: {{ dataset_name }} &nbsp;|&nbsp; Observations: {{ n_observations }}</div>
+</div>
+
+<div class="container">
+
+    <!-- KPI Summary -->
+    <h2>Executive Summary</h2>
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="value">{{ n_observations }}</div>
+            <div class="label">Total Wafers</div>
+        </div>
+        <div class="kpi-card success">
+            <div class="value">{{ overall_yield }}%</div>
+            <div class="label">Overall Yield</div>
+        </div>
+        <div class="kpi-card danger">
+            <div class="value">{{ n_fails }}</div>
+            <div class="label">Failed Wafers</div>
+        </div>
+        <div class="kpi-card">
+            <div class="value">{{ n_features }}</div>
+            <div class="label">Process Features</div>
+        </div>
+        <div class="kpi-card">
+            <div class="value">{{ n_significant }}</div>
+            <div class="label">Significant Features (FDR 5%)</div>
+        </div>
+        <div class="kpi-card">
+            <div class="value">{{ n_capable }}</div>
+            <div class="label">Capable Features (Cpk≥1.33)</div>
+        </div>
+    </div>
+
+    <!-- Data Quality -->
+    <h2>Data Quality Overview</h2>
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="value">{{ time_range }}</div>
+            <div class="label">Time Span</div>
+        </div>
+        <div class="kpi-card">
+            <div class="value">{{ pct_missing }}%</div>
+            <div class="label">Overall Missing %</div>
+        </div>
+        <div class="kpi-card">
+            <div class="value">{{ n_dropped_features }}</div>
+            <div class="label">Features Dropped (cleaning)</div>
+        </div>
+    </div>
+
+    <!-- Yield Trend Chart -->
+    <h2>Yield Trend</h2>
+    {% if yield_chart_path %}
+    <div class="chart-container">
+        <img src="{{ yield_chart_path }}" alt="Yield trend chart">
+    </div>
+    {% endif %}
+    <div class="insight-box">
+        {{ yield_insight }}
+    </div>
+
+    <!-- Top Significant Features -->
+    <h2>Top Statistically Significant Features</h2>
+    <p>Features with the largest effect size (Cohen's d) after FDR-corrected hypothesis testing.</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Rank</th>
+                <th>Feature</th>
+                <th>Cohen's d</th>
+                <th>FDR p-value (t-test)</th>
+                <th>Mean (Pass)</th>
+                <th>Mean (Fail)</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for row in sig_features %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><strong>Feature {{ row.feature }}</strong></td>
+                <td>{{ "%.3f"|format(row.cohens_d) }}</td>
+                <td>{{ "%.2e"|format(row.t_pval_fdr) }}</td>
+                <td>{{ "%.2f"|format(row.mean_pass) }}</td>
+                <td>{{ "%.2f"|format(row.mean_fail) }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Pareto -->
+    <h2>Pareto Analysis — Top Yield-Loss Contributors</h2>
+    <p>Features ranked by fail-rate uplift when operating outside ±2σ.</p>
+    {% if pareto_chart_path %}
+    <div class="chart-container">
+        <img src="{{ pareto_chart_path }}" alt="Pareto chart">
+    </div>
+    {% endif %}
+    <table>
+        <thead>
+            <tr>
+                <th>Rank</th>
+                <th>Feature</th>
+                <th>Fail Uplift (pp)</th>
+                <th>Fail Rate Inside ±2σ</th>
+                <th>Fail Rate Outside ±2σ</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for row in pareto_features %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><strong>Feature {{ row.feature }}</strong></td>
+                <td>+{{ "%.1f"|format(row.fail_uplift_pct) }} pp</td>
+                <td>{{ "%.1f"|format(row.fail_rate_inside) }}%</td>
+                <td>{{ "%.1f"|format(row.fail_rate_outside) }}%</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Process Capability -->
+    <h2>Process Capability — Least Capable Features</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Feature</th>
+                <th>Cp</th>
+                <th>Cpk</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for row in cpk_features %}
+            <tr>
+                <td><strong>Feature {{ row.feature }}</strong></td>
+                <td>{{ "%.2f"|format(row.Cp) }}</td>
+                <td>{{ "%.2f"|format(row.Cpk) }}</td>
+                <td>
+                    {% if row.Cpk >= 1.33 %}
+                        <span class="tag tag-pass">Capable</span>
+                    {% elif row.Cpk >= 1.0 %}
+                        <span class="tag tag-warn">Marginal</span>
+                    {% else %}
+                        <span class="tag tag-fail">Incapable</span>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Recommendations -->
+    <h2>Recommendations</h2>
+    <div class="insight-box">
+        <ol>
+        {% for rec in recommendations %}
+            <li style="margin: 6px 0;">{{ rec }}</li>
+        {% endfor %}
+        </ol>
+    </div>
+
+</div>
+
+<div class="footer">
+    Semiconductor Yield Analysis Toolkit &mdash; Auto-generated report &mdash; {{ generated_at }}
+</div>
+
+</body>
+</html>
